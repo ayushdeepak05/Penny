@@ -38,16 +38,25 @@ export function setSoundMuted(muted: boolean): void {
  * Attempts to resume the shared AudioContext.
  * Returns true if audio is ready/unlocked, false if the browser blocked autoplay.
  */
-export async function ensureAudioUnlocked(): Promise<boolean> {
+export async function ensureAudioUnlocked(timeoutMs = 1200): Promise<boolean> {
   if (isSoundMuted()) return true;
   const ctx = getAudioContext();
   if (!ctx) return false;
   if (ctx.state === 'running') return true;
+  let timerId: number | undefined;
   try {
-    await ctx.resume();
-    return (ctx.state as AudioContextState) === 'running';
+    const resumePromise = Promise.resolve(ctx.resume()).then(
+      () => (ctx.state as AudioContextState) === 'running',
+      () => false,
+    );
+    const timeoutPromise = new Promise<boolean>((resolve) => {
+      timerId = window.setTimeout(() => resolve(false), timeoutMs);
+    });
+    return await Promise.race([resumePromise, timeoutPromise]);
   } catch {
     return false;
+  } finally {
+    if (timerId !== undefined) window.clearTimeout(timerId);
   }
 }
 

@@ -1,0 +1,6 @@
+{
+  "name": "Penny",
+  "description": "Collaborative group savings platform for friends and families to plan shared financial goals, calculate dynamic splits, record contributions, and track progress together.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

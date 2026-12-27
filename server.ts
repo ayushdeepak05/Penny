@@ -1329,6 +1329,12 @@ app.delete(
       }
 
       if (targetMem.role === 'owner') {
+        if (!isSelf) {
+          res.status(403).json({
+            error: 'Only the group owner can leave or delete the group.',
+          });
+          return;
+        }
         const [{ value: memberTotal }] = await db
           .select({ value: count() })
           .from(groupMembers)
@@ -1566,6 +1572,12 @@ app.delete(
       }
 
       if (targetMem.role === 'owner') {
+        if (!isSelf) {
+          res.status(403).json({
+            error: 'Only the group owner can leave or delete the group.',
+          });
+          return;
+        }
         const [{ value: memberTotal }] = await db
           .select({ value: count() })
           .from(groupMembers)

@@ -2,10 +2,20 @@ import crypto from 'node:crypto';
 import type { Request, Response } from 'express';
 
 const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
+let warnedMissingSessionSecret = false;
 
 function getSessionSecret(): string {
-  const configured = process.env['SESSION_SECRET'];
-  return configured && configured.trim().length >= 16 ? configured.trim() : EPHEMERAL_SESSION_SECRET;
+  const configured = process.env['SESSION_SECRET']?.trim();
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  if (!warnedMissingSessionSecret && process.env['NODE_ENV'] === 'production') {
+    warnedMissingSessionSecret = true;
+    console.warn(
+      '[auth] SESSION_SECRET is missing or shorter than 16 characters in production. Using an ephemeral per-process random secret; sessions will reset on restart and will not be shared across instances.',
+    );
+  }
+  return EPHEMERAL_SESSION_SECRET;
 }
 
 export const SESSION_COOKIE_NAME = 'penny_session';

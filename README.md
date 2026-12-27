@@ -1,6 +1,7 @@
 # Penny
 
 Penny is a collaborative group and personal savings web app. Friends, families, and solo savers can set targets in nine currencies, split shares equally or custom, add friends by name before they sign up, log contributions, and track progress together.
+
 **Live demo:** https://penny-app-demo.ai.studio/
 
 ## Screenshots
